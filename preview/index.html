@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>المحفظة والميزانية الذكية</title>
+  <style>
+    :root { --bg: #09090D; --card: #13141C; --border: #252736; --cream: #F4F1E8; --green: #10B981; --rose: #F43F5E; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--cream); padding: 18px; }
+    .vault { background: linear-gradient(145deg, #11231E, #10121A); border: 1px solid rgba(16, 185, 129, 0.45); border-radius: 22px; padding: 24px; margin-bottom: 24px; }
+    .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .item { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+    .add-bar { background: var(--card); border-radius: 16px; padding: 16px; margin-bottom: 20px; border: 1px solid var(--border); }
+    .add-bar input { width: 100%; background: #1E1F2B; border: none; border-radius: 10px; padding: 12px; color: var(--cream); margin-bottom: 10px; outline: none; }
+    .btn-group { display: flex; gap: 10px; }
+    .btn { flex: 1; background: var(--cream); color: #09090D; border: none; border-radius: 10px; padding: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
+    .btn:active { transform: scale(0.98); }
+    .btn-income { background: var(--green); color: #06130E; }
+    .btn-expense { background: var(--rose); color: white; }
+    .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+  </style>
+</head>
+<body>
+  <h2 style="margin:0 0 20px 0;font-size:22px;">المحفظة الذكية</h2>
+  
+  <div class="vault">
+    <div style="font-size:14px;color:#A6A39B;">الرصيد الصافي المتاح</div>
+    <div id="balText" style="font-size:36px;font-weight:900;margin:8px 0;">$2,645.00</div>
+    <div class="row" style="margin-top:20px;font-size:14px;font-weight:700;">
+      <div id="incText" style="color:var(--green);">↑ دخل: +$2,920</div>
+      <div id="expText" style="color:var(--rose);">↓ مصروف: -$275</div>
+    </div>
+  </div>
+
+  <div class="add-bar">
+    <input id="titleInp" placeholder="وصف العملية (مثلاً: راتب، تسوق...)" />
+    <input id="amtInp" type="number" placeholder="المبلغ بالدولار" />
+    <div class="btn-group">
+      <button class="btn btn-expense" onclick="addTx(false)">مصروف -</button>
+      <button class="btn btn-income" onclick="addTx(true)">دخل +</button>
+    </div>
+  </div>
+
+  <div class="section-title">آخر العمليات</div>
+  <div id="txList"></div>
+
+  <script>
+    let txs = [
+      { title: 'دفعة مشروع تطوير تطبيقات', cat: 'دخل', amount: 2400, income: true },
+      { title: 'اشتراك الخوادم السحابية', cat: 'فواتير', amount: 65, income: false },
+      { title: 'تسوق ومستلزمات أسبوعية', cat: 'تسوق', amount: 210, income: false },
+      { title: 'عائد استثمار شهري', cat: 'استثمار', amount: 520, income: true }
+    ];
+
+    function render() {
+      const inc = txs.filter(t => t.income).reduce((s, t) => s + t.amount, 0);
+      const exp = txs.filter(t => !t.income).reduce((s, t) => s + t.amount, 0);
+      document.getElementById('balText').innerText = '$' + (inc - exp).toLocaleString();
+      document.getElementById('incText').innerText = '↑ دخل: +$' + inc.toLocaleString();
+      document.getElementById('expText').innerText = '↓ مصروف: -$' + exp.toLocaleString();
+      
+      document.getElementById('txList').innerHTML = txs.map(t => `
+        <div class="item">
+          <div>
+            <div style="font-weight:700; font-size:15px;">${t.title}</div>
+            <small style="color:#8E8B82;">${t.cat}</small>
+          </div>
+          <div style="font-weight:800; font-size:16px; color:${t.income ? '#10B981' : '#F43F5E'}; biographical">
+            ${t.income ? '+' : '-'}$${t.amount.toLocaleString()}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addTx(income) {
+      const title = document.getElementById('titleInp').value.trim();
+      const amt = parseFloat(document.getElementById('amtInp').value);
+      if (!title || isNaN(amt) || amt <= 0) return;
+      
+      txs.unshift({ 
+        title, 
+        cat: income ? 'دخل' : 'مصروف', 
+        amount: amt, 
+        income 
+      });
+      
+      document.getElementById('titleInp').value = '';
+      document.getElementById('amtInp').value = '';
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
